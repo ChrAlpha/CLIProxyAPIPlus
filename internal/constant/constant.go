@@ -27,4 +27,7 @@ const (
 
 	// Kiro represents the AWS CodeWhisperer (Kiro) provider identifier.
 	Kiro = "kiro"
+
+	// GithubCopilot represents the GitHub Copilot provider identifier.
+	GithubCopilot = "github-copilot"
 )
