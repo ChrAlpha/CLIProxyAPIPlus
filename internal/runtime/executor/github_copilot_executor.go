@@ -14,6 +14,7 @@ import (
 	"github.com/google/uuid"
 	copilotauth "github.com/router-for-me/CLIProxyAPI/v6/internal/auth/copilot"
 	"github.com/router-for-me/CLIProxyAPI/v6/internal/config"
+	"github.com/router-for-me/CLIProxyAPI/v6/internal/registry"
 	"github.com/router-for-me/CLIProxyAPI/v6/internal/thinking"
 	cliproxyauth "github.com/router-for-me/CLIProxyAPI/v6/sdk/cliproxy/auth"
 	cliproxyexecutor "github.com/router-for-me/CLIProxyAPI/v6/sdk/cliproxy/executor"
@@ -530,7 +531,19 @@ func useGitHubCopilotResponsesEndpoint(sourceFormat sdktranslator.Format, model 
 		return true
 	}
 	baseModel := strings.ToLower(thinking.ParseSuffix(model).ModelName)
-	return strings.Contains(baseModel, "codex")
+	if strings.Contains(baseModel, "codex") {
+		return true
+	}
+	if sourceFormat.String() == "claude" {
+		if info := registry.GetGlobalRegistry().GetModelInfo(model, "github-copilot"); info != nil {
+			for _, ep := range info.SupportedEndpoints {
+				if ep == "/responses" {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 // flattenAssistantContent converts assistant message content from array format
